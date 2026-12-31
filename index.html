@@ -82,7 +82,7 @@ function formatName(line){
 
 function buildPost(level, names){
   const list = names.split("\n").filter(l => l.trim()).map(formatName).join("\n");
-  return "🌟 𝑵𝑬𝑾 𝑺𝑵𝑨𝑷 " + level + " 𝑮𝑬𝑵𝑹𝑬 𝑴𝑬𝑴𝑩𝑬𝑹 🌟\n✧✧◇✧✧━━━━✧◇◇✧━━━━━✧✧◇✧\n\n" + (list ? list + "\n\n" : "") + body;
+  return "🌟 𝑵𝑬𝑾 𝑺𝑵𝑨𝑷 " + level + " 𝑺𝑷𝑬𝑪𝑰𝑨𝑳𝑰𝑺𝑻 𝑴𝑬𝑴𝑩𝑬𝑹 🌟\n✧✧◇✧✧━━━━✧◇◇✧━━━━━✧✧◇✧\n\n" + (list ? list + "\n\n" : "") + body;
 }
 
 async function copyText(text, field){
