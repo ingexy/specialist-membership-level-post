@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snap Specialist Membership Posts</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef0f3;--panel:#fff;--ink:#1b2130;--line:#cdd2db}
+@media (prefers-color-scheme:dark){:root{--bg:#141823;--panel:#1e2433;--ink:#eef0f6;--line:#394258}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+h1{font:600 26px Georgia,serif;margin:0 0 16px}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1150px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border-top:8px solid var(--tier);border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:8px}
+h2{font:600 19px Georgia,serif;margin:0}
+label{font-weight:600}
+textarea{width:100%;background:transparent;color:inherit;font:inherit;border:1px solid var(--line);border-radius:4px;padding:8px;resize:vertical}
+.names{height:130px;border-color:var(--tier);border-width:2px}
+.out{height:440px;font-size:13px}
+.row{display:flex;gap:8px}
+button{font:600 14px inherit;font-family:inherit;padding:9px 12px;border-radius:4px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button.copy{flex:1;background:var(--ink);color:var(--panel);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--tier,#888);outline-offset:2px}
+</style>
+</head>
+<body>
+<h1>Snap Specialist Membership Posts</h1>
+<main id="grid"></main>
+
+<script>
+const tiers = [
+  {name:"VIP Gold", color:"#c99a1e", level:"𝑽𝑰𝑷 𝑮𝒐𝒍𝒅"},
+  {name:"Platinum", color:"#8d99ae", level:"𝑷𝑳𝑨𝑻𝑰𝑵𝑼𝑴"},
+  {name:"Elite",    color:"#6c4bb6", level:"𝑬𝑳𝑰𝑻𝑬"},
+  {name:"HOF",      color:"#b23a48", level:"𝑯𝑨𝑳𝑳 𝑶𝑭 𝑭𝑨𝑴𝑬"}
+];
+
+const body = `✧━━━━━✧━━━━━✧
+🌟 CONGRATULATIONS! 🌟
+✧━━━━━✧━━━━━✧
+
+We are delighted to celebrate and recognize another talented photographer as an official SNAP Genre Member!
+
+The Genre Membership recognizes photographers who demonstrate outstanding creativity, dedication and expertise within their chosen photographic genre.
+
+On behalf of the entire Snap Management Team, we would like to extend our warmest congratulations on this special achievement!
+
+Thank you for sharing your talent, inspiring our community and continuing to contribute to the world of photography.
+
+We look forward to seeing more of your exceptional work and celebrating your ongoing achievements within SNAP!
+
+✧✧━━━━━✧✧━━━━━✧✧━━━━━✧✧
+
+♦️ For membership enquiries and verification:
+vero.co/snap_specialist_member
+
+♦️ Discover everything Snap:
+vero.co/snap_kingdom
+
+♦️ Connect with our community:
+vero.co/snap_community
+
+♦️ Explore, learn and develop your photography:
+vero.co/snap_behind_the_lens 
+
+#snap #snap_community
+#vero #vero__photography
+#photography #snap_membership
+#genre_member #genre_photographer
+.`;
+
+// "Name @handle Genre" becomes "Name – @handle  Genre genre"
+function formatName(line){
+  const s = line.trim().replace(/^[•*]\s*/, "");
+  const m = s.match(/^(.*?)\s*[–—-]?\s*(@\S+)\s*[–—-]?\s*(.*)$/);
+  if (!m) return s;
+  const genre = m[3].replace(/\s*genre$/i, "");
+  return (m[1] ? m[1] + " – " : "") + m[2] + (genre ? "  " + genre + " genre" : "");
+}
+
+function buildPost(level, names){
+  const list = names.split("\n").filter(l => l.trim()).map(formatName).join("\n");
+  return "🌟 𝑵𝑬𝑾 𝑺𝑵𝑨𝑷 " + level + " 𝑮𝑬𝑵𝑹𝑬 𝑴𝑬𝑴𝑩𝑬𝑹 🌟\n✧✧◇✧✧━━━━✧◇◇✧━━━━━✧✧◇✧\n\n" + (list ? list + "\n\n" : "") + body;
+}
+
+async function copyText(text, field){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch(e){ field.select(); return document.execCommand("copy"); }
+}
+
+tiers.forEach((t, i) => {
+  const el = document.createElement("section");
+  el.style.setProperty("--tier", t.color);
+  el.innerHTML = `
+    <h2>${t.name}</h2>
+    <label for="n${i}">Names (one per line)</label>
+    <textarea class="names" id="n${i}" placeholder="Name @handle Genre"></textarea>
+    <label for="o${i}">Post</label>
+    <textarea class="out" id="o${i}" readonly></textarea>
+    <div class="row">
+      <button type="button" class="copy">Copy post</button>
+      <button type="button" class="clear">Clear names</button>
+    </div>`;
+  document.getElementById("grid").appendChild(el);
+
+
+  const input = el.querySelector(".names");
+  const out = el.querySelector(".out");
+  const copy = el.querySelector(".copy");
+  const update = () => out.value = buildPost(t.level, input.value);
+
+  input.addEventListener("input", update);
+  el.querySelector(".clear").addEventListener("click", () => { input.value = ""; update(); input.focus(); });
+  copy.addEventListener("click", async () => {
+    copy.textContent = await copyText(out.value, out) ? "Copied" : "Select the text and copy";
+    setTimeout(() => copy.textContent = "Copy post", 1800);
+  });
+  update();
+});
+</script>
+</body>
+</html>
